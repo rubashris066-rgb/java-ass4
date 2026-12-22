@@ -1,0 +1,257 @@
+CAPSTONE PROJECT – Java Application Development ☕
+Focus: Build a complete Java application using OOP, Collections, File Handling, and Database Connectivity.
+For your capstone project, I'll provide three project options and a complete beginner-friendly implementation of the Student Management System using Java + MySQL JDBC.
+1. Project Options
+1. Student Management System
+Recommended
+- Add student details
+- Update student details
+- Delete student details
+- View all students
+- Store records in MySQL
+2. ATM Simulation Project
+- PIN Login
+- Withdraw money
+- Deposit money
+- Check balance
+- Transaction history
+3. Hotel Booking Management
+- Add bookings
+- Cancel bookings
+- Calculate total cost
+- View booking details
+- Store records
+2. Capstone Project – Student Management System
+Aim: To develop a Student Management System using Java OOP concepts and MySQL database connectivity.
+Project modules
+1. Add Student
+2. Update Student
+3. Delete Student
+4. View Students
+5. Exit
+Technologies Used
+Technology	Purpose
+Java	Programming language
+OOP	Code organization
+JDBC	Database connection
+MySQL	Store student records
+ArrayList	Manage student data
+Swing	Optional GUI
+3. Project Architecture – MVC Pattern
+MVC means Model, View, Controller.
+VIEW
+User interface – Java Swing / Console
+CONTROLLER
+Handles user requests and operations
+MODEL
+Student data and business logic
+DATABASE
+MySQL – Persistent student records
+4. MySQL Database Creation
+First, create a database in MySQL.
+SQL Program:
+CREATE DATABASE student_db;
+USE student_db;
+CREATE TABLE students (
+    id INT PRIMARY KEY,
+    name VARCHAR(100),
+    department VARCHAR(50),
+    marks INT
+);
+5. Java Project Folder Structure
+Create a Java project with the following structure:
+StudentManagementSystem/
+│
+├── Model/
+│   └── Student.java
+│
+├── Controller/
+│   └── StudentController.java
+│
+├── View/
+│   └── Main.java
+│
+└── DBConnection.java
+6. Java Programs
+Program 1 – DBConnection.java
+Aim: To connect the Java application with the MySQL database.
+import java.sql.Connection;
+import java.sql.DriverManager;
+public class DBConnection {
+    public static Connection getConnection() {
+        Connection con = null;
+        try {
+            con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/student_db",
+                "root",
+                "your_password"
+            );
+            System.out.println("Database Connected!");
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+        return con;
+    }
+}
+Replace your_password with your local MySQL password.
+Program 2 – Student.java
+Aim: To create a Student class using encapsulation.
+public class Student {
+    private int id;
+    private String name;
+    private String department;
+    private int marks;
+    public Student(int id, String name,
+                   String department, int marks) {
+        this.id = id;
+        this.name = name;
+        this.department = department;
+        this.marks = marks;
+    }
+    public int getId() {
+        return id;
+    }
+    public String getName() {
+        return name;
+    }
+    public String getDepartment() {
+        return department;
+    }
+    public int getMarks() {
+        return marks;
+    }
+}
+Program 3 – StudentController.java
+Aim: To perform Add, Update, Delete, and View operations using JDBC.
+import java.sql.*;
+public class StudentController {
+    Connection con = DBConnection.getConnection();
+    void addStudent(Student s) {
+        try {
+            String sql = "INSERT INTO students VALUES (?, ?, ?, ?)";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, s.getId());
+            ps.setString(2, s.getName());
+            ps.setString(3, s.getDepartment());
+            ps.setInt(4, s.getMarks());
+            ps.executeUpdate();
+            System.out.println("Student Added!");
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+    void viewStudents() {
+        try {
+            Statement st = con.createStatement();
+            ResultSet rs = st.executeQuery(
+                "SELECT * FROM students");
+            while (rs.next()) {
+                System.out.println(
+                    rs.getInt("id") + " " +
+                    rs.getString("name") + " " +
+                    rs.getString("department") + " " +
+                    rs.getInt("marks")
+                );
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+    void updateStudent(int id, int marks) {
+        try {
+            String sql = "UPDATE students SET marks=? WHERE id=?";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, marks);
+            ps.setInt(2, id);
+            int rows = ps.executeUpdate();
+            System.out.println(rows > 0 ?
+                "Student Updated!" : "Student Not Found!");
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+    void deleteStudent(int id) {
+        try {
+            String sql = "DELETE FROM students WHERE id=?";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, id);
+            int rows = ps.executeUpdate();
+            System.out.println(rows > 0 ?
+                "Student Deleted!" : "Student Not Found!");
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+}
+Program 4 – Main.java
+Aim: To create a menu-driven Student Management System.
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        StudentController controller = new StudentController();
+        int choice;
+        do {
+            System.out.println("\nSTUDENT MANAGEMENT SYSTEM");
+            System.out.println("1. Add Student");
+            System.out.println("2. View Students");
+            System.out.println("3. Update Marks");
+            System.out.println("4. Delete Student");
+            System.out.println("5. Exit");
+            System.out.print("Enter Choice: ");
+            choice = sc.nextInt();
+            switch (choice) {
+                case 1:
+                    System.out.print("Enter ID: ");
+                    int id = sc.nextInt();
+                    sc.nextLine();
+                    System.out.print("Enter Name: ");
+                    String name = sc.nextLine();
+                    System.out.print("Enter Department: ");
+                    String dept = sc.nextLine();
+                    System.out.print("Enter Marks: ");
+                    int marks = sc.nextInt();
+                    controller.addStudent(
+                        new Student(id, name, dept, marks));
+                    break;
+                case 2:
+                    controller.viewStudents();
+                    break;
+                case 3:
+                    System.out.print("Enter Student ID: ");
+                    int uid = sc.nextInt();
+                    System.out.print("Enter New Marks: ");
+                    int newMarks = sc.nextInt();
+                    controller.updateStudent(uid, newMarks);
+                    break;
+                case 4:
+                    System.out.print("Enter Student ID: ");
+                    int did = sc.nextInt();
+                    controller.deleteStudent(did);
+                    break;
+                case 5:
+                    System.out.println("Thank You!");
+                    break;
+                default:
+                    System.out.println("Invalid Choice!");
+            }
+        } while (choice != 5);
+        sc.close();
+    }
+}
+7. Expected Sample Output
+STUDENT MANAGEMENT SYSTEM
+1. Add Student
+2. View Students
+3. Update Marks
+4. Delete Student
+5. Exit
+Enter Choice: 1
+Enter ID: 101
+Enter Name: Arun
+Enter Department: AIML
+Enter Marks: 90
+Student Added!
+Enter Choice: 2
+101 Arun AIML 90
+Enter Choice: 3
